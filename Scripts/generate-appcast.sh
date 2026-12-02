@@ -5,7 +5,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly RELEASE_TAG="${1:-${GITHUB_REF_NAME:-}}"
-readonly REPOSITORY="${GITHUB_REPOSITORY:-mstallone/retinashot}"
+readonly REPOSITORY="${GITHUB_REPOSITORY:-mstallone/carbon}"
 readonly OUT="${RELEASE_OUTPUT_DIR:-$ROOT/dist}"
 readonly GENERATE_APPCAST="$ROOT/.build/artifacts/sparkle/Sparkle/bin/generate_appcast"
 
@@ -15,7 +15,7 @@ fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
 [[ -n "${SPARKLE_ED_PRIVATE_KEY:-}" ]] || fail "SPARKLE_ED_PRIVATE_KEY is required"
 [[ -x "$GENERATE_APPCAST" ]] || fail "Sparkle's generate_appcast is missing; run swift build first"
 readonly VERSION="${RELEASE_TAG#v}"
-readonly ARCHIVE="$OUT/RetinaShot-$VERSION-macOS.zip"
+readonly ARCHIVE="$OUT/Carbon-$VERSION-macOS.zip"
 readonly APPCAST="$OUT/appcast.xml"
 readonly DOWNLOAD_PREFIX="https://github.com/$REPOSITORY/releases/download/$RELEASE_TAG/"
 [[ -f "$ARCHIVE" ]] || fail "release archive not found: $ARCHIVE"

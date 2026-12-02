@@ -1,6 +1,6 @@
 import AppKit
 
-/// The floating preview that rises into the bottom-right of the captured display after a capture.
+/// The floating preview that rises into the bottom-right of a display after a capture.
 /// Click opens the file, drag carries it into another app, hovering keeps it around.
 final class ThumbnailPanel: NSPanel {
     private static let maxSize = NSSize(width: 220, height: 150)

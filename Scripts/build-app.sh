@@ -1,12 +1,12 @@
 #!/bin/bash
-# Stages RetinaShot.app from a built binary, with Sparkle embedded. Used by build.sh (local) and
+# Stages Carbon.app from a built binary, with Sparkle embedded. Used by build.sh (local) and
 # build-release.sh (CI). Signing is left to the caller (Scripts/sign.sh).
 #   Scripts/build-app.sh <binary> <output.app> [version]
 # The version defaults to the nearest tag. It is both CFBundleShortVersionString and CFBundleVersion,
 # which is what Sparkle compares.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BINARY="${1:?path to the built RetinaShot binary}"
+BINARY="${1:?path to the built Carbon binary}"
 APP="${2:?output .app path}"
 VERSION="${3:-$(git -C "$ROOT" describe --tags --abbrev=0 --match 'v*' 2>/dev/null | sed 's/^v//' || true)}"
 VERSION="${VERSION:-0.0.0}"
@@ -28,9 +28,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Framewor
 # that stamp, so restamp it with the SDK actually used. The minimum is macOS 27, the only release with the
 # bug; the package targets 26 so CI's Xcode 26 SDK can build it.
 SDK="$(xcrun --sdk macosx --show-sdk-version)"
-vtool -set-build-version macos 27.0 "$SDK" -replace -output "$APP/Contents/MacOS/RetinaShot" "$BINARY"
-chmod +x "$APP/Contents/MacOS/RetinaShot"
-install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/RetinaShot" 2>/dev/null
+vtool -set-build-version macos 27.0 "$SDK" -replace -output "$APP/Contents/MacOS/Carbon" "$BINARY"
+chmod +x "$APP/Contents/MacOS/Carbon"
+install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/Carbon" 2>/dev/null
 ditto "$SPARKLE" "$APP/Contents/Frameworks/Sparkle.framework"
 cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
 sed "s/__VERSION__/$VERSION/g" "$ROOT/Resources/Info.plist" >"$APP/Contents/Info.plist"

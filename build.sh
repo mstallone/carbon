@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Local development install: builds RetinaShot.app, signs it with your Apple Development identity
+# Local development install: builds Carbon.app, signs it with your Apple Development identity
 # (so the Screen Recording grant survives rebuilds), installs it to /Applications, hands it Shift-Cmd-4,
 # and relaunches it. Releases are built by CI from a tag (see README).
 #   ./build.sh            build, install, launch
@@ -7,7 +7,7 @@
 #   ./build.sh --replace  also overwrite a Developer ID (release) copy in /Applications
 set -euo pipefail
 cd "$(dirname "$0")"
-APP=/Applications/RetinaShot.app
+APP=/Applications/Carbon.app
 
 # grep without -q: with pipefail, -q would exit early and turn codesign's broken pipe into a false negative.
 if [[ -d "$APP" && "$*" != *--replace* ]] && codesign -dvv "$APP" 2>&1 | grep '^Authority=Developer ID Application' >/dev/null; then
@@ -16,16 +16,17 @@ if [[ -d "$APP" && "$*" != *--replace* ]] && codesign -dvv "$APP" 2>&1 | grep '^
 fi
 
 swift build -c release
-Scripts/build-app.sh "$(swift build -c release --show-bin-path)/RetinaShot" .build/RetinaShot.app
-rm -rf "$APP" && cp -R .build/RetinaShot.app "$APP"
+Scripts/build-app.sh "$(swift build -c release --show-bin-path)/Carbon" .build/Carbon.app
+rm -rf "$APP" && cp -R .build/Carbon.app "$APP"
 
-SIGN_ID="$(security find-identity -v -p codesigning 2>/dev/null | grep -oE '"(Apple Development|Developer ID Application)[^"]*"' | head -1 | tr -d '"')"
+# Without an identity grep finds nothing, which must not end the script: the app is then signed ad hoc.
+SIGN_ID="$(security find-identity -v -p codesigning 2>/dev/null | grep -oE '"(Apple Development|Developer ID Application)[^"]*"' | head -1 | tr -d '"' || true)"
 Scripts/sign.sh "$APP" "${SIGN_ID:--}"
 
 Scripts/install-shortcuts.sh --quiet
 if [[ "$*" != *--no-launch* ]]; then
-  pkill -x RetinaShot 2>/dev/null || true
+  pkill -x Carbon 2>/dev/null || true
   sleep 0.4
   open -a "$APP"
 fi
-echo "RetinaShot installed at $APP (signed: ${SIGN_ID:-ad-hoc})"
+echo "Carbon installed at $APP (signed: ${SIGN_ID:-ad-hoc})"

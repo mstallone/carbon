@@ -25,4 +25,4 @@ jobs:
         run: swift build -c release --arch arm64 --arch x86_64
 
       - name: Stage app bundle
-        run: Scripts/build-app.sh "$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/RetinaShot" .build/ci/RetinaShot.app
+        run: Scripts/build-app.sh "$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Carbon" .build/ci/Carbon.app

@@ -36,6 +36,7 @@ printf '%s' "$P12_PASSWORD" | gh secret set DEVELOPER_ID_CERTIFICATE_PASSWORD --
 base64 -i "$P8" | gh secret set APPLE_NOTARY_PRIVATE_KEY_BASE64 --repo "$REPO"
 printf '%s' "$KEY_ID" | gh secret set APPLE_NOTARY_KEY_ID --repo "$REPO"
 printf '%s' "$ISSUER" | gh secret set APPLE_NOTARY_ISSUER_ID --repo "$REPO"
+# The key was made under the app's first name, RetinaShot, and the keychain still files it there.
 "$ROOT/.build/artifacts/sparkle/Sparkle/bin/generate_keys" --account cc.stallone.retinashot -x "$TEMP/sparkle.key"
 gh secret set SPARKLE_ED_PRIVATE_KEY --repo "$REPO" <"$TEMP/sparkle.key"
 gh secret list --repo "$REPO"

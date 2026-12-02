@@ -1,7 +1,7 @@
 import AppKit
 
 /// Reads Apple's own screenshot settings (Screenshot app › Options, and `defaults write com.apple.screencapture`),
-/// so RetinaShot saves exactly where, and how, the built-in tool would.
+/// so Carbon saves exactly where, and how, the built-in shortcut would.
 struct ScreenshotPreferences {
     private let defaults = UserDefaults(suiteName: "com.apple.screencapture")
 
@@ -25,11 +25,11 @@ struct ScreenshotPreferences {
         nonmutating set { defaults?.set(newValue, forKey: "show-thumbnail") }
     }
 
-    var fileType: (ext: String, type: NSBitmapImageRep.FileType) {
+    var fileExtension: String {
         switch (defaults?.string(forKey: "type") ?? "png").lowercased() {
-        case "jpg", "jpeg": return ("jpg", .jpeg)
-        case "tiff", "tif": return ("tiff", .tiff)
-        default: return ("png", .png)
+        case "jpg", "jpeg": return "jpg"
+        case "tiff", "tif": return "tiff"
+        default: return "png"
         }
     }
 
@@ -42,7 +42,7 @@ struct ScreenshotPreferences {
             f.dateFormat = "yyyy-MM-dd 'at' h.mm.ss a"
             name += " " + f.string(from: Date())
         }
-        let ext = fileType.ext
+        let ext = fileExtension
         var url = directory.appendingPathComponent("\(name).\(ext)")
         var n = 2
         while FileManager.default.fileExists(atPath: url.path) {
