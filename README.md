@@ -52,23 +52,23 @@ Keyboard Shortcuts › Screenshots: Carbon leaves Ctrl-Shift-Cmd-4 to macOS.
 grant survives rebuilds, installs to `/Applications`, disables the built-in shortcut, and launches.
 It refuses to overwrite a release build unless given `--replace`.
 
-    Sources/Carbon/main.swift         app lifecycle, menu, capture flow, permission dialog
-    Sources/Carbon/Capture.swift      runs screencapture, copies the result to the clipboard
-    Sources/Carbon/Thumbnail.swift    floating preview
-    Sources/Carbon/HotKeys.swift      global hot keys
-    Sources/Carbon/Preferences.swift  the save folder, and com.apple.screencapture settings
+    Sources/Carbon/main.swift               app lifecycle, menu, capture flow, permission dialog
+    Sources/Carbon/Capture.swift            runs screencapture, copies the result to the clipboard
+    Sources/Carbon/Thumbnail.swift          floating preview
+    Sources/Carbon/HotKeys.swift            global hot keys
+    Sources/Carbon/Preferences.swift        the save folder, and com.apple.screencapture settings
     Sources/Carbon/ScreenshotsFolder.swift  the default folder and its icon
-    Sources/Carbon/Permission.swift   Screen Recording permission helpers
-    Tests/CarbonTests                 file naming and thumbnail sizing
-    Resources/Info.plist              bundle template; version is stamped at build time
-    Tools/make-icon.swift             renders the app icon
-    Tools/export-identity.swift       exports a signing identity from the keychain as a .p12
-    Scripts/build-app.sh              stages Carbon.app from a built binary, with Sparkle
-    Scripts/sign.sh                   signs the app and Sparkle inside out
-    Scripts/build-release.sh          CI: universal build, Developer ID, notarize, staple, zip
-    Scripts/generate-appcast.sh       CI: signed Sparkle appcast for the release
-    Scripts/install-shortcuts.sh      hands Shift-Cmd-4 to Carbon
-    Scripts/set-release-secrets.sh    one-time GitHub Actions secret setup
+    Sources/Carbon/Permission.swift         Screen Recording permission helpers
+    Tests/CarbonTests                       file naming and thumbnail sizing
+    Resources/Info.plist                    bundle template; version is stamped at build time
+    Tools/make-icon.swift                   renders the app icon
+    Tools/export-identity.swift             exports a signing identity from the keychain as a .p12
+    Scripts/build-app.sh                    stages Carbon.app from a built binary, with Sparkle
+    Scripts/sign.sh                         signs the app and Sparkle inside out
+    Scripts/build-release.sh                CI: universal build, Developer ID, notarize, staple, zip
+    Scripts/generate-appcast.sh             CI: signed Sparkle appcast for the release
+    Scripts/install-shortcuts.sh            hands Shift-Cmd-4 to Carbon
+    Scripts/set-release-secrets.sh          one-time GitHub Actions secret setup
 
 ## Releasing
 
