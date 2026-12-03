@@ -1,16 +1,16 @@
 #!/bin/bash
-# Builds a universal, Developer ID-signed, hardened, notarized, stapled RetinaShot.app and zips it.
+# Builds a universal, Developer ID-signed, hardened, notarized, stapled Carbon.app and zips it.
 # Runs in CI (release.yml). The tag is the version: v1.2.3 -> 1.2.3.
 #
 # Required env (release.yml provides them):
-#   DEVELOPER_ID_APPLICATION_IDENTITY   "Developer ID Application: NextByte, Inc. (8KZBNZJBAX)"
+#   DEVELOPER_ID_APPLICATION_IDENTITY   "Developer ID Application: <name> (<team ID>)"
 #   APPLE_NOTARY_KEY_PATH / APPLE_NOTARY_KEY_ID / APPLE_NOTARY_ISSUER_ID   App Store Connect API key
 # Optional: RELEASE_KEYCHAIN_PATH (CI's temporary keychain), APPLE_TEAM_ID, RELEASE_OUTPUT_DIR.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-readonly PRODUCT="RetinaShot"
+readonly PRODUCT="Carbon"
 readonly EXPECTED_TEAM_ID="${APPLE_TEAM_ID:-8KZBNZJBAX}"
 readonly RELEASE_TAG="${1:-${GITHUB_REF_NAME:-}}"
 readonly SIGNING_IDENTITY="${DEVELOPER_ID_APPLICATION_IDENTITY:-}"
@@ -23,14 +23,14 @@ fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
 [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "release tag must use the form v1.2.3"
 readonly VERSION="${RELEASE_TAG#v}"
 [[ "$SIGNING_IDENTITY" == Developer\ ID\ Application:* ]] || fail "DEVELOPER_ID_APPLICATION_IDENTITY must be a Developer ID Application identity"
-[[ "$SIGNING_IDENTITY" == *"($EXPECTED_TEAM_ID)" ]] || fail "signing identity does not belong to NextByte team $EXPECTED_TEAM_ID"
+[[ "$SIGNING_IDENTITY" == *"($EXPECTED_TEAM_ID)" ]] || fail "signing identity does not belong to team $EXPECTED_TEAM_ID"
 [[ -f "$NOTARY_KEY_PATH" ]] || fail "APPLE_NOTARY_KEY_PATH must point to an App Store Connect API private key"
 [[ -n "$NOTARY_KEY_ID" && -n "$NOTARY_ISSUER_ID" ]] || fail "APPLE_NOTARY_KEY_ID and APPLE_NOTARY_ISSUER_ID are required"
 for tool in codesign ditto lipo plutil shasum spctl syspolicy_check xcrun; do
   command -v "$tool" >/dev/null || fail "required command not found: $tool"
 done
 
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/retinashot-release.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/carbon-release.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 readonly APP="$WORK/$PRODUCT.app"
 readonly OUT="${RELEASE_OUTPUT_DIR:-$ROOT/dist}"
@@ -58,9 +58,8 @@ for code in "$APP" "$SPARKLE" "$SPARKLE/Versions/B/Autoupdate" "$SPARKLE/Version
   grep -Eq 'flags=.*runtime' <<<"$DETAILS" || fail "$code does not enable hardened runtime"
   grep -Fq 'Timestamp=' <<<"$DETAILS" || fail "$code does not include a secure timestamp"
 done
-if codesign -d --entitlements :- "$APP" 2>&1 | grep -Fq 'com.apple.security.get-task-allow'; then
-  fail "release contains the development get-task-allow entitlement"
-fi
+ENTITLEMENTS="$(codesign -d --entitlements - --xml "$APP" 2>&1)"
+grep -Fq 'com.apple.security.get-task-allow' <<<"$ENTITLEMENTS" && fail "release contains the development get-task-allow entitlement"
 
 printf 'Submitting to Apple notarization...\n'
 ditto -c -k --keepParent --sequesterRsrc "$APP" "$WORK/notarize.zip"

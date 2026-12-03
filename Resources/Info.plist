@@ -5,17 +5,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>RetinaShot</string>
+	<string>Carbon</string>
 	<key>CFBundleExecutable</key>
-	<string>RetinaShot</string>
+	<string>Carbon</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>cc.stallone.retinashot</string>
+	<string>cc.stallone.carbon</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>RetinaShot</string>
+	<string>Carbon</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,11 +25,13 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>27.0</string>
+	<string>27.2</string>
 	<key>LSMultipleInstancesProhibited</key>
 	<true/>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Carbon saves screenshots to the Screenshots folder on your Desktop.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
@@ -41,7 +43,7 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://github.com/mstallone/retinashot/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/mstallone/carbon/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>F1qGPKkhW/jo2ymqqZ5S8MypohOu1eO1Q0tCkJm0re0=</string>
 </dict>
