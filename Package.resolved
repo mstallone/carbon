@@ -1,13 +1,13 @@
 {
-  "originHash" : "dd023093b6380ce88c964800d9b8f4e7f359a434c23fe3b31cd3ce725c437ae5",
+  "originHash" : "b2727ed8b8a520087a884c0aa9ecb65b80a05c6a994b6c47c656eb82b2cedee2",
   "pins" : [
     {
       "identity" : "menuhub",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mstallone/menuhub",
       "state" : {
-        "revision" : "6ce325e528137f4f0d7a1db7fba451db5bbe0f70",
-        "version" : "0.5.3"
+        "revision" : "dc6baed0929bdf6605e98849778f22d9e0dd17f6",
+        "version" : "0.5.4"
       }
     },
     {

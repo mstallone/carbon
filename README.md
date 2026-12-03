@@ -39,6 +39,13 @@ Keyboard › Keyboard Shortcuts › Screenshots. Other screenshot shortcuts are 
 
 `./uninstall.sh` removes the app and restores the built-in shortcut.
 
+### Coming from RetinaShot
+
+Carbon is RetinaShot under a new name and bundle ID, so RetinaShot does not update itself to it. Quit
+RetinaShot, delete it from `/Applications`, and install Carbon. If you ran RetinaShot's shortcut
+script, tick "Copy picture of selected area to the clipboard" again under System Settings › Keyboard ›
+Keyboard Shortcuts › Screenshots: Carbon leaves Ctrl-Shift-Cmd-4 to macOS.
+
 ## Building
 
 `./build.sh` builds with SwiftPM, signs with an Apple Development identity so the Screen Recording
