@@ -1,6 +1,6 @@
 import Carbon.HIToolbox
 
-/// System-wide hot keys through Carbon, which work from a background app.
+/// System-wide hot keys via Carbon HIToolbox, which work from a background app.
 @MainActor
 final class HotKeys {
     typealias Handler = @MainActor (_ pressed: Bool) -> Void

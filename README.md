@@ -7,16 +7,18 @@ offers one or the other: Shift-Cmd-4 saves a file, Ctrl-Shift-Cmd-4 copies.
 
 - Starts Apple's interactive capture (`screencapture -i`) on Shift-Cmd-4, keeping the built-in
   crosshair and controls: drag to select, Space for a window, Escape to cancel.
-- Saves to the Desktop (or the folder set in Screenshot › Options) using Apple's file naming, and
-  copies the image to the clipboard as PNG and TIFF.
+- Saves to a Screenshots folder on the Desktop, which it creates and marks with a camera icon, or
+  to the folder chosen under Save To in its menu. Files use Apple's naming, and the image is copied
+  to the clipboard as PNG and TIFF.
 - Shows a floating thumbnail in the bottom-right corner of the display under the pointer. Click to
   open; drag into another app.
 - Shares one menu-bar icon, menu, and update check with other [MenuHub](https://github.com/mstallone/menuhub)
   apps (such as [MXSwipe](https://github.com/mstallone/mxswipe)).
 
-Settings are read from `com.apple.screencapture`, so Screenshot › Options works as usual:
-`location`, `name`, `include-date`, `type` (png, jpg, tiff), `disable-shadow`, and
-`show-thumbnail`.
+The other settings are shared with `com.apple.screencapture`, so Screenshot › Options works as usual
+for them: `name`, `include-date`, `type` (png, jpg, tiff), `disable-shadow`, and `show-thumbnail`.
+Carbon reads them, and Show Floating Thumbnail in its menu changes `show-thumbnail` for both.
+The save folder is Carbon's own setting; Apple's `location` is not used.
 
 ### Permission
 
@@ -29,7 +31,7 @@ app's signature: hold Option in the menu and choose Reset Screen Recording Permi
 
 Download `Carbon-<version>-macOS.zip` from the [latest release](https://github.com/mstallone/carbon/releases/latest),
 unzip, and move `Carbon.app` to `/Applications`. It is a universal, Developer ID-signed, notarized
-binary for macOS 27+ and updates automatically through [Sparkle](https://sparkle-project.org).
+binary for macOS 27.2 or later and updates automatically through [Sparkle](https://sparkle-project.org).
 
 Disable the built-in shortcut so Carbon can claim Shift-Cmd-4: run `Scripts/install-shortcuts.sh`
 from a checkout, or untick "Save picture of selected area as a file" under System Settings ›
@@ -47,8 +49,10 @@ It refuses to overwrite a release build unless given `--replace`.
     Sources/Carbon/Capture.swift      runs screencapture, copies the result to the clipboard
     Sources/Carbon/Thumbnail.swift    floating preview
     Sources/Carbon/HotKeys.swift      global hot keys
-    Sources/Carbon/Preferences.swift  com.apple.screencapture settings
+    Sources/Carbon/Preferences.swift  the save folder, and com.apple.screencapture settings
+    Sources/Carbon/ScreenshotsFolder.swift  the default folder and its icon
     Sources/Carbon/Permission.swift   Screen Recording permission helpers
+    Tests/CarbonTests                 file naming and thumbnail sizing
     Resources/Info.plist              bundle template; version is stamped at build time
     Tools/make-icon.swift             renders the app icon
     Tools/export-identity.swift       exports a signing identity from the keychain as a .p12
@@ -78,7 +82,7 @@ ID identity and Sparkle key from the login keychain and reads the App Store Conn
 | `APPLE_NOTARY_PRIVATE_KEY_BASE64` | base64 of the App Store Connect API key (`.p8`) |
 | `APPLE_NOTARY_KEY_ID` | that key's ID |
 | `APPLE_NOTARY_ISSUER_ID` | the App Store Connect issuer ID |
-| `SPARKLE_ED_PRIVATE_KEY` | EdDSA key from Sparkle's `generate_keys --account cc.stallone.retinashot` |
+| `SPARKLE_ED_PRIVATE_KEY` | EdDSA key from Sparkle's `generate_keys --account cc.stallone.retinashot` (the keychain account keeps the app's former name) |
 
 The public half of the Sparkle key is `SUPublicEDKey` in `Resources/Info.plist`. Installed copies
 accept only updates signed with that key and the same Developer ID team, so keep a backup of both.

@@ -24,13 +24,14 @@ fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
-# SwiftPM stamps the deployment target as the SDK version. AppKit keys modern control and alert styling off
-# that stamp, so restamp it with the SDK actually used. The minimum is macOS 27, the only release with the
-# bug; the package targets 26 so CI's Xcode 26 SDK can build it.
+# SwiftPM stamps the deployment target as the SDK version. AppKit keys current control and alert styling off
+# that stamp, so restamp it with the SDK actually used and set the minimum OS to 27.2: screencapture saved an
+# area at half resolution on 27.0 and is known to save it in full on 27.2.1. (Package.swift targets 26 so CI's
+# Xcode 26 SDK can build it.)
 SDK="$(xcrun --sdk macosx --show-sdk-version)"
-vtool -set-build-version macos 27.0 "$SDK" -replace -output "$APP/Contents/MacOS/Carbon" "$BINARY"
+vtool -set-build-version macos 27.2 "$SDK" -replace -output "$APP/Contents/MacOS/Carbon" "$BINARY"
 chmod +x "$APP/Contents/MacOS/Carbon"
-install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/Carbon" 2>/dev/null
+install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/Carbon"
 ditto "$SPARKLE" "$APP/Contents/Frameworks/Sparkle.framework"
 cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
 sed "s/__VERSION__/$VERSION/g" "$ROOT/Resources/Info.plist" >"$APP/Contents/Info.plist"

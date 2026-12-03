@@ -21,5 +21,6 @@ let package = Package(
                 .linkedFramework("ServiceManagement"),
             ]
         ),
+        .testTarget(name: "CarbonTests", dependencies: ["CarbonApp"], swiftSettings: [.swiftLanguageMode(.v6)]),
     ]
 )

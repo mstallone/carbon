@@ -3,7 +3,7 @@
 # Runs in CI (release.yml). The tag is the version: v1.2.3 -> 1.2.3.
 #
 # Required env (release.yml provides them):
-#   DEVELOPER_ID_APPLICATION_IDENTITY   "Developer ID Application: NextByte, Inc. (8KZBNZJBAX)"
+#   DEVELOPER_ID_APPLICATION_IDENTITY   "Developer ID Application: <name> (<team ID>)"
 #   APPLE_NOTARY_KEY_PATH / APPLE_NOTARY_KEY_ID / APPLE_NOTARY_ISSUER_ID   App Store Connect API key
 # Optional: RELEASE_KEYCHAIN_PATH (CI's temporary keychain), APPLE_TEAM_ID, RELEASE_OUTPUT_DIR.
 set -euo pipefail
@@ -23,7 +23,7 @@ fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
 [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "release tag must use the form v1.2.3"
 readonly VERSION="${RELEASE_TAG#v}"
 [[ "$SIGNING_IDENTITY" == Developer\ ID\ Application:* ]] || fail "DEVELOPER_ID_APPLICATION_IDENTITY must be a Developer ID Application identity"
-[[ "$SIGNING_IDENTITY" == *"($EXPECTED_TEAM_ID)" ]] || fail "signing identity does not belong to NextByte team $EXPECTED_TEAM_ID"
+[[ "$SIGNING_IDENTITY" == *"($EXPECTED_TEAM_ID)" ]] || fail "signing identity does not belong to team $EXPECTED_TEAM_ID"
 [[ -f "$NOTARY_KEY_PATH" ]] || fail "APPLE_NOTARY_KEY_PATH must point to an App Store Connect API private key"
 [[ -n "$NOTARY_KEY_ID" && -n "$NOTARY_ISSUER_ID" ]] || fail "APPLE_NOTARY_KEY_ID and APPLE_NOTARY_ISSUER_ID are required"
 for tool in codesign ditto lipo plutil shasum spctl syspolicy_check xcrun; do
@@ -58,9 +58,8 @@ for code in "$APP" "$SPARKLE" "$SPARKLE/Versions/B/Autoupdate" "$SPARKLE/Version
   grep -Eq 'flags=.*runtime' <<<"$DETAILS" || fail "$code does not enable hardened runtime"
   grep -Fq 'Timestamp=' <<<"$DETAILS" || fail "$code does not include a secure timestamp"
 done
-if codesign -d --entitlements :- "$APP" 2>&1 | grep -Fq 'com.apple.security.get-task-allow'; then
-  fail "release contains the development get-task-allow entitlement"
-fi
+ENTITLEMENTS="$(codesign -d --entitlements - --xml "$APP" 2>&1)"
+grep -Fq 'com.apple.security.get-task-allow' <<<"$ENTITLEMENTS" && fail "release contains the development get-task-allow entitlement"
 
 printf 'Submitting to Apple notarization...\n'
 ditto -c -k --keepParent --sequesterRsrc "$APP" "$WORK/notarize.zip"

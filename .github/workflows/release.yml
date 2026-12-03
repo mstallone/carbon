@@ -69,7 +69,7 @@ jobs:
             fi
           done
 
-      - name: Import NextByte Developer ID certificate
+      - name: Import Developer ID certificate
         env:
           DEVELOPER_ID_CERTIFICATE_BASE64: ${{ secrets.DEVELOPER_ID_CERTIFICATE_BASE64 }}
           DEVELOPER_ID_CERTIFICATE_PASSWORD: ${{ secrets.DEVELOPER_ID_CERTIFICATE_PASSWORD }}
@@ -110,7 +110,7 @@ jobs:
             exit 1
           fi
           if [[ "$signing_identity" != *"($APPLE_TEAM_ID)" ]]; then
-            echo "::error::The Developer ID certificate does not belong to NextByte team $APPLE_TEAM_ID."
+            echo "::error::The Developer ID certificate does not belong to team $APPLE_TEAM_ID."
             exit 1
           fi
 

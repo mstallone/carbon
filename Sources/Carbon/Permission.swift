@@ -1,7 +1,6 @@
 import AppKit
 
-/// Screen Recording permission. Every app that reads screen pixels needs it, and so does one that starts
-/// Apple's capture tool, which macOS holds to the permission of the app that launched it.
+/// Screen Recording permission helpers. macOS holds `screencapture` to the launching app's permission.
 enum ScreenRecording {
     static var isGranted: Bool { CGPreflightScreenCaptureAccess() }
 
@@ -14,9 +13,10 @@ enum ScreenRecording {
 
     /// Clears this app's entry. Needed if the entry goes stale, e.g. after the app's code signature changes.
     static func reset() {
+        guard let bundleID = Bundle.main.bundleIdentifier else { return } // never reset without naming this app
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
-        p.arguments = ["reset", "ScreenCapture", Bundle.main.bundleIdentifier ?? ""]
+        p.arguments = ["reset", "ScreenCapture", bundleID]
         try? p.run()
         p.waitUntilExit()
     }

@@ -1,6 +1,7 @@
 // Exports one code-signing identity (certificate + private key) from the login keychain as a
 // password-protected .p12, without opening Keychain Access. macOS asks once to allow key access.
-//   export-identity "<name prefix>" <output.p12> <password>
+//   P12_PASSWORD=<password> export-identity "<name prefix>" <output.p12>
+// The password comes from the environment: an argument could be read by other processes.
 import Foundation
 import Security
 
@@ -10,10 +11,11 @@ func fail(_ message: String) -> Never {
 }
 
 let arguments = CommandLine.arguments.dropFirst()
-guard arguments.count == 3 else { fail("usage: export-identity \"<name prefix>\" <output.p12> <password>") }
+guard arguments.count == 2, let password = ProcessInfo.processInfo.environment["P12_PASSWORD"], !password.isEmpty else {
+    fail("usage: P12_PASSWORD=<password> export-identity \"<name prefix>\" <output.p12>")
+}
 let prefix = arguments[arguments.startIndex]
 let output = URL(fileURLWithPath: arguments[arguments.startIndex + 1])
-let password = arguments[arguments.startIndex + 2]
 
 var result: CFTypeRef?
 let status = SecItemCopyMatching([
@@ -39,8 +41,8 @@ parameters.passphrase = Unmanaged.passRetained(password as CFString)
 var data: CFData?
 let exportStatus = SecItemExport(identity, .formatPKCS12, [], &parameters, &data)
 guard exportStatus == errSecSuccess, let data else { fail("export failed (OSStatus \(exportStatus))") }
-do {
-    try (data as Data).write(to: output, options: .atomic)
-    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: output.path)
-} catch { fail("could not write \(output.path): \(error.localizedDescription)") }
+// Made readable by the owner alone from the start, not written and then restricted.
+guard FileManager.default.createFile(atPath: output.path, contents: data as Data, attributes: [.posixPermissions: 0o600]) else {
+    fail("could not write \(output.path)")
+}
 print("exported \(match.name)")
